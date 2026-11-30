@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>BARQUERA — Protótipo Interativo de Salão, Tablet &amp; Painel do Franqueado</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne: Page and surfaces */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Shared semantic & focus tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: var(--primary);
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.3rem, 1.12rem + 0.55vw, 1.6rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header & Masthead */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: var(--space-xs) 0 0;
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-xs) 0 0;
+      font-size: var(--body-size);
+    }
+
+    /* Quick Nav & Perspective Bar */
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .perspective-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .input-ctrl, .select-ctrl {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select-ctrl {
+      padding-right: var(--space-xl);
+    }
+    .input-ctrl:hover, .select-ctrl:hover {
+      background: var(--surface-container-high);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      color: var(--primary);
+    }
+    .btn-sky {
+      background: var(--sky-tint);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+      color: var(--tertiary);
+    }
+    .btn-sky:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    }
+    .btn-mint {
+      background: var(--mint-tint);
+      border: 1px solid color-mix(in srgb, var(--positive) 40%, transparent);
+      color: var(--positive);
+    }
+    .btn-mint:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--positive) 22%, transparent);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .muted-note {
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      margin: 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-2xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .badge-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border: 1px solid color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Layout Grids */
+    .split-salon {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-menu {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Floorplan Map */
+    .salon-map-wrap {
+      position: relative;
+      min-height: 460px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .salon-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 460px;
+    }
+    .table-node {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .table-node:hover {
+      transform: translateY(-2px);
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      margin-right: var(--space-xs);
+    }
+
+    /* Target Console */
+    .target-header {
+      display: flex;
+      gap: var(--space-md);
+      align-items: center;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .avatar-box {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--rounded-lg);
+      border: var(--hairline-strong);
+      background: var(--surface-container-low);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .distance-readout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .mini-stat {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .mini-stat-val {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .social-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .social-drawer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Quick Drink Send Grid */
+    .quick-drink-grid {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quick-drink-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+
+    /* Photo Module Preview */
+    .photo-stage {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .photo-frame {
+      width: 140px;
+      height: 150px;
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      position: relative;
+    }
+    .photo-frame.filter-brass {
+      box-shadow: inset 0 0 24px color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+    .photo-frame.filter-sky {
+      box-shadow: inset 0 0 24px color-mix(in srgb, var(--tertiary) 26%, transparent);
+    }
+    .photo-frame.filter-mint {
+      box-shadow: inset 0 0 24px color-mix(in srgb, var(--positive) 22%, transparent);
+    }
+
+    /* Chat Log */
+    .chat-feed {
+      max-height: 160px;
+      overflow-y: auto;
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .chat-msg {
+      font-size: 0.85rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border-left: 2px solid var(--primary);
+    }
+    .chat-msg.from-other {
+      border-left-color: var(--tertiary);
+    }
+
+    /* Notification Toast / Status Banner */
+    .live-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--primary-container);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+      border-radius: var(--rounded);
+      color: var(--on-primary-container);
+      font-size: 0.875rem;
+      margin-top: var(--space-sm);
+    }
+
+    /* Menu Section */
+    .menu-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .cat-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .menu-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .menu-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .menu-price {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rodizio-box {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .flavor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .flavor-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .flavor-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      cursor: pointer;
+      text-align: left;
+      min-height: 40px;
+    }
+    .flavor-toggle.selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Comanda Panel */
+    .comanda-items {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 360px;
+      overflow-y: auto;
+      margin-bottom: var(--space-md);
+    }
+    .comanda-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .comanda-totals {
+      border-top: var(--hairline-strong);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-variant-numeric: tabular-nums;
+    }
+    .total-hero {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Franchisee / Manager Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 2rem;
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .chart-box {
+      position: relative;
+      min-height: 290px;
+      height: 290px;
+      width: 100%;
+    }
+    .projection-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+    .slider-wrap {
+      display: grid;
+      gap: var(--space-xs);
+      min-width: 240px;
+      flex: 1;
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      font-size: 0.875rem;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.active-row { background: var(--primary-container); }
+    .num { text-align: right; font-family: var(--font-label); }
+
+    /* Operations Dispatch Feed */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .dispatch-list {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .dispatch-item {
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-2xs);
+      font-size: 0.85rem;
+    }
+    .dispatch-item.type-invite { border-left-color: var(--tertiary); }
+    .dispatch-item.type-photo { border-left-color: var(--positive); }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding: var(--space-lg);
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 960px) {
+      .split-salon, .split-menu, .ops-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .hero-header {
+        padding: var(--space-md);
+      }
+      .photo-stage {
+        grid-template-columns: 1fr;
+      }
+      .distance-readout {
+        grid-template-columns: 1fr;
+      }
+      .social-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <h1 class="title">BARQUERA — <em>Sistema de Salão &amp; Franquia</em></h1>
+          <p class="deck-brass">FORTALEZA (CE) · MVP 10 MESAS · INFRAESTRUTURA BARQUERA.COM.BR · PLANO DE EXPANSÃO 2028</p>
+          <p class="hero-lede">
+            Protótipo interativo para investidores e franqueados: opere o tablet de mesa em tempo real, meça distâncias entre mesas, envie drinks com débito automático, convide para “Puxar Cadeira”, gerencie a comanda com margem calculada e acompanhe a telemetria executiva do salão.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-sound-toggle" onclick="toggleSound()">
+            <i data-lucide="volume-2" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span id="sound-label">Som Lounge: Ativo</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-sim" onclick="handleResetSimulation(this)">
+            <i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>Reiniciar Noite</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-strip">
+        <div class="perspective-group">
+          <div class="field-block">
+            <label for="select-my-table" class="field-label">Tablet em Operação (Sua Mesa)</label>
+            <select id="select-my-table" class="select-ctrl" onchange="changeMyTable(this.value)"></select>
+          </div>
+          <div class="field-block">
+            <label for="input-my-alias" class="field-label">Apelido Digital (QR Code / Anonimato)</label>
+            <div style="display:flex; gap:var(--space-xs); align-items:center;">
+              <input id="input-my-alias" type="text" class="input-ctrl" maxlength="20" value="@Cangaceiro07">
+              <button type="button" class="btn btn-secondary" onclick="saveMyAlias()">Aplicar</button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Seções do sistema">
+          <a href="#sec-salao" class="nav-chip">Mapa 10 Mesas</a>
+          <a href="#sec-cardapio" class="nav-chip">Cardápio &amp; Comanda</a>
+          <a href="#sec-franqueado" class="nav-chip">Painel do Gestor</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- SEÇÃO 1 & 2: MAPA DO SALÃO + INTERAÇÕES SOCIAIS -->
+    <section id="sec-salao" class="panel" aria-labelledby="heading-salao">
+      <div class="section-head">
+        <div>
+          <span class="coord-label">MÓDULO 01 · TABLET DE MESA &amp; RADAR PRESENCIAL</span>
+          <h2 id="heading-salao" class="section-title">Salão Interativo em Tempo Real — <em>10 Mesas &amp; Distância</em></h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center;">
+          <span class="badge badge-brass" id="badge-my-pos">Sua posição: Mesa 01</span>
+          <span class="badge badge-sky" id="badge-target-dist">Alvo: Mesa 10 · 25,0 m</span>
+        </div>
+      </div>
+
+      <div class="split-salon">
+        <!-- ESQUERDA: PLANTA INTERATIVA -->
+        <div>
+          <div class="salon-map-wrap">
+            <svg id="salon-svg" class="salon-svg" viewBox="0 0 840 480" role="img" aria-label="Mapa interativo de 10 mesas do Barquera Lounge"></svg>
+          </div>
+          <div class="map-legend">
+            <div class="legend-items">
+              <span><span class="legend-dot" style="background:var(--primary);"></span>Sua Mesa (Tablet Ativo)</span>
+              <span><span class="legend-dot" style="background:var(--tertiary);"></span>Mesa Selecionada (Alvo)</span>
+              <span><span class="legend-dot" style="background:var(--positive);"></span>Ocupada (Disponível p/ Flerte)</span>
+              <span><span class="legend-dot" style="background:var(--secondary);"></span>Mesa Livre</span>
+            </div>
+            <span class="coord-label">Escala do Salão: 28m × 16m</span>
+          </div>
+          <div id="live-feedback-banner" class="live-banner" aria-live="polite" style="display:none;">
+            <span id="live-feedback-text"></span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="dismissBanner()">Fechar</button>
+          </div>
+        </div>
+
+        <!-- DIREITA: MESA SELECIONADA & AÇÕES SOCIAIS -->
+        <aside class="panel-low" aria-label="Ações de interação social com a mesa selecionada">
+          <div class="target-header">
+            <div class="avatar-box" id="target-avatar-box"></div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+                <span class="coord-label" id="target-table-code">MESA 10</span>
+                <span class="badge badge-mint" id="target-status-badge">Ocupada</span>
+              </div>
+              <h3 id="target-alias" style="margin:var(--space-2xs) 0 0; font-family:var(--font-headline); font-size:1.5rem; font-weight:500;">@MarinaBeiraMar</h3>
+              <p class="muted-note" id="target-profile-desc">2 pessoas · Clima: Aberta a convites e drinks</p>
+            </div>
+          </div>
+
+          <div class="distance-readout">
+            <div class="mini-stat">
+              <span class="field-label">Distância Física</span>
+              <div class="mini-stat-val" id="stat-distance" style="color:var(--primary);">25,0 m</div>
+            </div>
+            <div class="mini-stat">
+              <span class="field-label">Consumo da Mesa</span>
+              <div class="mini-stat-val" id="stat-target-spend">R$ 84,90</div>
+            </div>
+            <div class="mini-stat">
+              <span class="field-label">Interações</span>
+              <div class="mini-stat-val" id="stat-target-flirts">2 flertes</div>
+            </div>
+          </div>
+
+          <div class="social-tabs" role="tablist" aria-label="Ações de flerte no tablet">
+            <button type="button" class="btn btn-primary btn-sm" id="tab-drink" onclick="setSocialMode('drink')">
+              <i data-lucide="wine" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span>Enviar Drink</span>
+            </button>
+            <button type="button" class="btn btn-sky btn-sm" id="tab-chair" onclick="setSocialMode('chair')">
+              <i data-lucide="armchair" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span>Puxar Cadeira</span>
+            </button>
+            <button type="button" class="btn btn-mint btn-sm" id="tab-photo" onclick="setSocialMode('photo')">
+              <i data-lucide="camera" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span>Interação Fotográfica</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="tab-chat" onclick="setSocialMode('chat')">
+              <i data-lucide="message-square" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span>Iniciar Conversa</span>
+            </button>
+          </div>
+
+          <div id="social-drawer" class="social-drawer"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3 & 4: CARDÁPIO DIGITAL INTERATIVO + COMANDA DIGITAL & MARGEM -->
+    <section id="sec-cardapio" class="panel" aria-labelledby="heading-cardapio">
+      <div class="section-head">
+        <div>
+          <span class="coord-label">MÓDULO 02 · CARDÁPIO FORTALEZA &amp; COMANDA EM TEMPO REAL</span>
+          <h2 id="heading-cardapio" class="section-title">Cardápio Digital &amp; <em>Cálculo de Margem ao Vivo</em></h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-investor-costs" onclick="toggleInvestorCosts()">
+            <i data-lucide="eye" style="width:15px;height:15px;" aria-hidden="true"></i>
+            <span id="label-investor-costs">Modo Investidor: Custos Visíveis</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="split-menu">
+        <!-- ESQUERDA: CARDÁPIO & RODÍZIO -->
+        <div>
+          <div class="menu-controls">
+            <div class="cat-pills" role="group" aria-label="Categorias do cardápio">
+              <button type="button" class="cat-pill active" data-cat="all" onclick="filterMenu('all', this)">Todos (9)</button>
+              <button type="button" class="cat-pill" data-cat="cerveja" onclick="filterMenu('cerveja', this)">Cervejas Low Cal (3)</button>
+              <button type="button" class="cat-pill" data-cat="refri" onclick="filterMenu('refri', this)">Refris Zero (3)</button>
+              <button type="button" class="cat-pill" data-cat="agua" onclick="filterMenu('agua', this)">Água Indaiá (2)</button>
+            </div>
+          </div>
+
+          <div id="menu-grid" class="menu-grid"></div>
+
+          <!-- RODÍZIO BARQUERA (5 PIZZAS + 5 MASSAS) -->
+          <div class="rodizio-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <div>
+                <span class="badge badge-brass">Rodízio Oficial Barquera · 5 Pizzas + 5 Massas</span>
+                <h3 style="margin:var(--space-xs) 0 0; font-family:var(--font-headline); font-size:1.4rem; font-weight:500;">Seleção Personalizada de Rodízio</h3>
+                <p class="muted-note" id="rodizio-cost-line">R$ 49,90 por pessoa · Custo insumo c/ +15%: R$ 21,28 · Margem unitária: 57,4%</p>
+              </div>
+              <div style="display:flex; gap:var(--space-sm); align-items:center;">
+                <button type="button" class="btn btn-primary" onclick="addRodizioToComanda()">
+                  <i data-lucide="utensils" style="width:15px;height:15px;" aria-hidden="true"></i>
+                  <span>Lançar Rodízio (R$ 49,90)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flavor-grid">
+              <div>
+                <p class="field-label" style="margin:0 0 var(--space-xs);">5 Variedades de Pizza (selecione preferidas)</p>
+                <div id="pizza-list" class="flavor-list"></div>
+              </div>
+              <div>
+                <p class="field-label" style="margin:0 0 var(--space-xs);">5 Variedades de Massa (selecione preferidas)</p>
+                <div id="pasta-list" class="flavor-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIREITA: COMANDA DIGITAL EM TEMPO REAL -->
+        <aside class="panel-low" aria-label="Comanda digital da mesa em operação">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-sm); padding-bottom:var(--space-md); border-bottom:var(--hairline); margin-bottom:var(--space-md);">
+            <div>
+              <span class="coord-label" id="comanda-table-label">COMANDA DIGITAL · MESA 01</span>
+              <h3 id="comanda-alias-title" style="margin:var(--space-2xs) 0 0; font-family:var(--font-headline); font-size:1.5rem; font-weight:500;">@Cangaceiro07</h3>
+              <p class="muted-note" id="comanda-meta">2 pessoas · QR Code vinculado</p>
+            </div>
+            <span class="badge badge-sky" id="comanda-items-count">0 itens</span>
+          </div>
+
+          <div id="comanda-items" class="comanda-items"></div>
+
+          <div class="comanda-totals">
+            <div class="total-line">
+              <span class="muted-note">Consumo Próprio da Mesa</span>
+              <span id="val-own-spend" style="font-family:var(--font-label);">R$ 0,00</span>
+            </div>
+            <div class="total-line">
+              <span class="muted-note">Cortesias Enviadas (Flerte)</span>
+              <span id="val-flirt-spend" style="font-family:var(--font-label); color:var(--tertiary);">R$ 0,00</span>
+            </div>
+            <div class="total-line">
+              <span class="muted-note">Custo Insumos (Fortaleza +15% seg.)</span>
+              <span id="val-cost-total" style="font-family:var(--font-label); color:var(--data-4);">R$ 0,00</span>
+            </div>
+            <div class="total-line">
+              <span class="muted-note">Margem Bruta Real da Comanda</span>
+              <span id="val-margin-total" style="font-family:var(--font-label); color:var(--positive);">R$ 0,00 (0,0%)</span>
+            </div>
+            <div class="total-line" style="padding-top:var(--space-sm); border-top:var(--hairline);">
+              <span class="field-label" style="color:var(--on-surface);">Total a Pagar</span>
+              <span class="total-hero" id="val-grand-total">R$ 0,00</span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-md);">
+            <button type="button" class="btn btn-primary" style="flex:1;" id="btn-close-bill" onclick="handleCloseComanda(this)">
+              <i data-lucide="receipt" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span>Fechar Comanda</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="exportComandaCsv()">
+              <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+          <p id="comanda-action-msg" class="muted-note" style="margin-top:var(--space-sm); color:var(--positive);"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: PAINEL DO FRANQUEADO / GESTOR -->
+    <section id="sec-franqueado" class="panel" aria-labelledby="heading-franqueado">
+      <div class="section-head">
+        <div>
+          <span class="coord-label">MÓDULO 03 · TELEMETRIA EXECUTIVA &amp; RETORNO DO FRANQUEADO</span>
+          <h2 id="heading-franqueado" class="section-title">Painel do Franqueado — <em>Faturamento, Engajamento &amp; Comandas</em></h2>
+        </div>
+        <span class="badge badge-mint">Dados base: Atacadão &amp; Fortali (CE) +15% margem</span>
+      </div>
+
+      <!-- 4 KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="field-label">Faturamento Ao Vivo (Salão)</span>
+          <div class="kpi-value" id="kpi-revenue">R$ 0,00</div>
+          <span class="coord-label" id="kpi-ticket">Ticket médio/mesa: R$ 0,00</span>
+        </div>
+        <div class="kpi-card">
+          <span class="field-label">Margem Bruta do Salão</span>
+          <div class="kpi-value" id="kpi-margin-pct" style="color:var(--positive);">0,0%</div>
+          <span class="coord-label" id="kpi-margin-brl" style="color:var(--positive);">Lucro bruto: R$ 0,00</span>
+        </div>
+        <div class="kpi-card">
+          <span class="field-label">Engajamento &amp; Receita de Flerte</span>
+          <div class="kpi-value" id="kpi-flirt-count" style="color:var(--primary);">0 ações</div>
+          <span class="coord-label" id="kpi-flirt-share">Participação na receita: 0,0%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="field-label">Comandas Ativas &amp; Permanência</span>
+          <div class="kpi-value" id="kpi-active-tables">8 / 10</div>
+          <span class="coord-label" id="kpi-dwell">Permanência estimada: 2h 38min</span>
+        </div>
+      </div>
+
+      <!-- SIMULADOR DE ALAVANCAGEM + GRÁFICOS -->
+      <div class="projection-bar">
+        <div class="slider-wrap">
+          <label for="slider-leverage" class="field-label">Simulador de Alavancagem de Flerte (Impulso sobre Giro Semanal Base de R$ 16.200)</label>
+          <input id="slider-leverage" type="range" min="0" max="45" step="5" value="20" oninput="syncLeverageSlider(this.value)">
+        </div>
+        <div class="field-block" style="width:120px;">
+          <label for="input-leverage" class="field-label">Alavancagem %</label>
+          <input id="input-leverage" type="number" class="input-ctrl" min="0" max="45" step="5" value="20" oninput="syncLeverageNumber(this.value)">
+        </div>
+        <div class="mini-stat" style="min-width:210px;">
+          <span class="field-label">Faturamento Trimestral Projetado</span>
+          <div class="mini-stat-val" id="proj-quarterly-rev" style="color:var(--primary);">R$ 233.280,00</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel-low">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+            <span class="field-label">Consumo Próprio vs. Drinks de Flerte por Mesa</span>
+            <span class="coord-label">Ao vivo (R$)</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-tables"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-low">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+            <span class="field-label">Projeção de Estoque (+15%) vs. Faturamento Bruto</span>
+            <span class="coord-label">Semanal · Mensal · Trimestral</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-projection"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABELA DE COMANDAS ATIVAS + FILA DO GARÇOM -->
+      <div class="ops-grid">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+            <span class="field-label">Monitor de Comandas Ativas (Clique para operar o tablet da mesa)</span>
+            <span class="coord-label">10 Mesas Mapeadas</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mesa</th>
+                  <th>Apelido / QR</th>
+                  <th>Status</th>
+                  <th class="num">Itens</th>
+                  <th class="num">Total (R$)</th>
+                  <th class="num">Margem</th>
+                  <th class="num">Flertes</th>
+                </tr>
+              </thead>
+              <tbody id="manager-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+            <span class="field-label">Central de Garçom &amp; Eventos do Salão</span>
+            <span class="coord-label">PDV Integrado</span>
+          </div>
+          <div id="dispatch-list" class="dispatch-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer-note">
+    BARQUERA Franchising · Protótipo demonstrativo baseado no Plano Estratégico, Pitch &amp; Canvas Operacional (barquera.com.br) e no Levantamento de Insumos Fortaleza/CE (Fortali e Atacadão BR-116, estoque inaugural de 1.440 unidades/porções com margem de segurança de 15%). Idealização: Ricardo Nogueira Gomes.
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // DADOS GROUNDED NAS FONTES BARQUERA FORTALEZA
+    // =========================================================================
+    const MENU_ITEMS = [
+      {
+        id: `michelob`,
+        category: `cerveja`,
+        categoryLabel: `Cerveja Low Cal`,
+        name: `Michelob Ultra`,
+        spec: `Sleek 350ml · 79 kcal · Low Carb`,
+        price: 12.00,
+        baseCost: 4.61,
+        costWithMargin: 5.30,
+        isDrink: true
+      },
+      {
+        id: `amstel`,
+        category: `cerveja`,
+        categoryLabel: `Cerveja Low Cal`,
+        name: `Amstel Ultra`,
+        spec: `Lata 350ml · 72 kcal · Sem Glúten`,
+        price: 9.50,
+        baseCost: 4.37,
+        costWithMargin: 5.03,
+        isDrink: true
+      },
+      {
+        id: `stella`,
+        category: `cerveja`,
+        categoryLabel: `Cerveja Low Cal`,
+        name: `Stella Artois Pure Gold`,
+        spec: `Long Neck 330ml · Zero Glúten`,
+        price: 11.00,
+        baseCost: 4.95,
+        costWithMargin: 5.69,
+        isDrink: true
+      },
+      {
+        id: `guarana-zero`,
+        category: `refri`,
+        categoryLabel: `Refrigerante Zero`,
+        name: `Guaraná Antarctica Zero`,
+        spec: `Lata 350ml · Zero Açúcar`,
+        price: 7.50,
+        baseCost: 3.29,
+        costWithMargin: 3.78,
+        isDrink: true
+      },
+      {
+        id: `coca-zero`,
+        category: `refri`,
+        categoryLabel: `Refrigerante Zero`,
+        name: `Coca-Cola Zero Açúcar`,
+        spec: `Lata 350ml · Zero Calorias`,
+        price: 8.00,
+        baseCost: 3.79,
+        costWithMargin: 4.36,
+        isDrink: true
+      },
+      {
+        id: `cajuina-zero`,
+        category: `refri`,
+        categoryLabel: `Refrigerante Zero`,
+        name: `Cajuína São Geraldo Zero`,
+        spec: `Lata 350ml · Clássico do Ceará`,
+        price: 8.00,
+        baseCost: 3.50,
+        costWithMargin: 4.03,
+        isDrink: true
+      },
+      {
+        id: `indaia-sem-gas`,
+        category: `agua`,
+        categoryLabel: `Água Exclusiva`,
+        name: `Água Mineral Indaiá Sem Gás`,
+        spec: `PET 500ml · Fonte Natural`,
+        price: 5.00,
+        baseCost: 1.85,
+        costWithMargin: 2.13,
+        isDrink: true
+      },
+      {
+        id: `indaia-com-gas`,
+        category: `agua`,
+        categoryLabel: `Água Exclusiva`,
+        name: `Água Mineral Indaiá Com Gás`,
+        spec: `PET 500ml · Gaseificada`,
+        price: 5.50,
+        baseCost: 1.89,
+        costWithMargin: 2.17,
+        isDrink: true
+      }
+    ];
+
+    const RODIZIO_SPEC = {
+      id: `rodizio`,
+      category: `rodizio`,
+      name: `Rodízio Barquera (5 Pizzas + 5 Massas)`,
+      price: 49.90,
+      baseCost: 18.50,
+      costWithMargin: 21.28,
+      pizzas: [
+        `Margherita Light`,
+        `Frango c/ Requeijão Light`,
+        `Calabresa Especial`,
+        `Quatro Queijos Barquera`,
+        `Portuguesa Tradicional`
+      ],
+      pastas: [
+        `Penne ao Pomodoro & Manjericão`,
+        `Spaghetti à Bolonhesa`,
+        `Fettuccine 4 Queijos`,
+        `Lasanha à Bolonhesa`,
+        `Fusilli ao Pesto`
+      ]
+    };
+
+    const INITIAL_TABLES = [
+      {
+        id: 1,
+        code: `Mesa 01`,
+        alias: `@Cangaceiro07`,
+        initials: `C7`,
+        occupied: true,
+        guests: 2,
+        xm: 2.5,
+        ym: 3.0,
+        mood: `Aberta a conexões e brindes`,
+        avatarVariant: 1,
+        orders: [
+          { itemId: `michelob`, qty: 2, toTableId: null },
+          { itemId: `rodizio`, qty: 1, toTableId: null, note: `Margherita Light · Fettuccine 4 Queijos` }
+        ],
+        flirtsCount: 0,
+        chairStatus: `none`,
+        photosSent: 0,
+        messages: [
+          { from: `other`, text: `Boa noite! Música ao vivo excelente hoje.` }
+        ]
+      },
+      {
+        id: 2,
+        code: `Mesa 02`,
+        alias: `@LuaDeIracema`,
+        initials: `LI`,
+        occupied: true,
+        guests: 2,
+        xm: 2.8,
+        ym: 9.5,
+        mood: `Curtindo o acústico · Cajuína Zero`,
+        avatarVariant: 2,
+        orders: [
+          { itemId: `cajuina-zero`, qty: 2, toTableId: null },
+          { itemId: `amstel`, qty: 2, toTableId: null }
+        ],
+        flirtsCount: 1,
+        chairStatus: `none`,
+        photosSent: 1,
+        messages: [
+          { from: `other`, text: `Alguém aí fã de Cajuína São Geraldo?` }
+        ]
+      },
+      {
+        id: 3,
+        code: `Mesa 03`,
+        alias: `@IracemaLuz`,
+        initials: `IL`,
+        occupied: true,
+        guests: 3,
+        xm: 7.5,
+        ym: 4.2,
+        mood: `Grupo animado · Aceita Puxar Cadeira`,
+        avatarVariant: 3,
+        orders: [
+          { itemId: `stella`, qty: 3, toTableId: null },
+          { itemId: `rodizio`, qty: 2, toTableId: null, note: `Quatro Queijos Barquera` }
+        ],
+        flirtsCount: 1,
+        chairStatus: `none`,
+        photosSent: 0,
+        messages: []
+      },
+      {
+        id: 4,
+        code: `Mesa 04`,
+        alias: `@BrunoMeireles`,
+        initials: `BM`,
+        occupied: true,
+        guests: 2,
+        xm: 8.0,
+        ym: 12.0,
+        mood: `Brindando com Michelob Ultra`,
+        avatarVariant: 4,
+        orders: [
+          { itemId: `michelob`, qty: 3, toTableId: null },
+          { itemId: `indaia-com-gas`, qty: 1, toTableId: null }
+        ],
+        flirtsCount: 1,
+        chairStatus: `none`,
+        photosSent: 0,
+        messages: []
+      },
+      {
+        id: 5,
+        code: `Mesa 05`,
+        alias: `@CamilaAldeota`,
+        initials: `CA`,
+        occupied: true,
+        guests: 2,
+        xm: 13.8,
+        ym: 3.2,
+        mood: `Noite de Rodízio e paquera`,
+        avatarVariant: 2,
+        orders: [
+          { itemId: `rodizio`, qty: 2, toTableId: null, note: `Fusilli ao Pesto` },
+          { itemId: `coca-zero`, qty: 2, toTableId: null }
+        ],
+        flirtsCount: 2,
+        chairStatus: `none`,
+        photosSent: 1,
+        messages: []
+      },
+      {
+        id: 6,
+        code: `Mesa 06`,
+        alias: `Mesa Livre`,
+        initials: `06`,
+        occupied: false,
+        guests: 0,
+        xm: 14.2,
+        ym: 12.6,
+        mood: `Disponível para check-in via QR Code`,
+        avatarVariant: 0,
+        orders: [],
+        flirtsCount: 0,
+        chairStatus: `none`,
+        photosSent: 0,
+        messages: []
+      },
+      {
+        id: 7,
+        code: `Mesa 07`,
+        alias: `@RafaelCE`,
+        initials: `RC`,
+        occupied: true,
+        guests: 2,
+        xm: 19.5,
+        ym: 4.8,
+        mood: `Aberto para conversa e drinks`,
+        avatarVariant: 1,
+        orders: [
+          { itemId: `amstel`, qty: 4, toTableId: null },
+          { itemId: `guarana-zero`, qty: 1, toTableId: null }
+        ],
+        flirtsCount: 1,
+        chairStatus: `none`,
+        photosSent: 0,
+        messages: []
+      },
+      {
+        id: 8,
+        code: `Mesa 08`,
+        alias: `@SolDeMeireles`,
+        initials: `SM`,
+        occupied: true,
+        guests: 4,
+        xm: 20.0,
+        ym: 11.8,
+        mood: `Comemoração · Rodízio completo`,
+        avatarVariant: 3,
+        orders: [
+          { itemId: `rodizio`, qty: 3, toTableId: null, note: `Calabresa Especial` },
+          { itemId: `stella`, qty: 4, toTableId: null }
+        ],
+        flirtsCount: 2,
+        chairStatus: `none`,
+        photosSent: 1,
+        messages: []
+      },
+      {
+        id: 9,
+        code: `Mesa 09`,
+        alias: `Mesa Livre`,
+        initials: `09`,
+        occupied: false,
+        guests: 0,
+        xm: 25.0,
+        ym: 4.2,
+        mood: `Disponível para check-in via QR Code`,
+        avatarVariant: 0,
+        orders: [],
+        flirtsCount: 0,
+        chairStatus: `none`,
+        photosSent: 0,
+        messages: []
+      },
+      {
+        id: 10,
+        code: `Mesa 10`,
+        alias: `@MarinaBeiraMar`,
+        initials: `MB`,
+        occupied: true,
+        guests: 2,
+        xm: 25.2,
+        ym: 13.4,
+        mood: `Olhar atento no outro lado do salão`,
+        avatarVariant: 4,
+        orders: [
+          { itemId: `michelob`, qty: 2, toTableId: null },
+          { itemId: `rodizio`, qty: 1, toTableId: null, note: `Lasanha à Bolonhesa` },
+          { itemId: `indaia-sem-gas`, qty: 2, toTableId: null }
+        ],
+        flirtsCount: 2,
+        chairStatus: `none`,
+        photosSent: 1,
+        messages: [
+          { from: `other`, text: `A vista do salão aqui da Mesa 10 está ótima hoje!` }
+        ]
+      }
+    ];
+
+    const INITIAL_DISPATCH = [
+      {
+        id: 1,
+        time: `21:14`,
+        type: `drink`,
+        text: `Mesa 05 (@CamilaAldeota) enviou 1x Michelob Ultra para Mesa 08 (@SolDeMeireles) — Lançado na comanda da Mesa 05.`
+      },
+      {
+        id: 2,
+        time: `21:22`,
+        type: `photo`,
+        text: `Mesa 10 (@MarinaBeiraMar) enviou validação fotográfica (Filtro Lounge Brass) para Mesa 04.`
+      },
+      {
+        id: 3,
+        time: `21:28`,
+        type: `invite`,
+        text: `Mesa 02 (@LuaDeIracema) acionou "Puxar Cadeira" para Mesa 03 (@IracemaLuz).`
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let appState = {
+      myTableId: 1,
+      targetTableId: 10,
+      socialMode: `drink`,
+      menuFilter: `all`,
+      showInvestorCosts: true,
+      soundEnabled: true,
+      leveragePct: 20,
+      photoFilter: `brass`,
+      selectedPizzas: [`Margherita Light`, `Quatro Queijos Barquera`],
+      selectedPastas: [`Fettuccine 4 Queijos`, `Lasanha à Bolonhesa`],
+      tables: JSON.parse(JSON.stringify(INITIAL_TABLES)),
+      dispatchLog: JSON.parse(JSON.stringify(INITIAL_DISPATCH))
+    };
+
+    let chartTablesInstance = null;
+    let chartProjectionInstance = null;
+    let audioCtx = null;
+
+    // =========================================================================
+    // UTILITÁRIOS
+    // =========================================================================
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function fmtBRL(value) {
+      return `R$ ` + Number(value || 0).toLocaleString(`pt-BR`, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function fmtMeters(m) {
+      return Number(m || 0).toLocaleString(`pt-BR`, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }) + ` m`;
+    }
+
+    function getNowClock() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, `0`);
+      const mm = String(d.getMinutes()).padStart(2, `0`);
+      return `${hh}:${mm}`;
+    }
+
+    function getTable(id) {
+      return appState.tables.find(t => t.id === Number(id)) || appState.tables[0];
+    }
+
+    function findCatalogItem(itemId) {
+      if (itemId === `rodizio`) return RODIZIO_SPEC;
+      return MENU_ITEMS.find(i => i.id === itemId);
+    }
+
+    function calcDistanceMeters(tA, tB) {
+      const dx = tA.xm - tB.xm;
+      const dy = tA.ym - tB.ym;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function calcTableFinancials(table) {
+      let ownSpend = 0;
+      let flirtSpend = 0;
+      let totalCost = 0;
+      let totalItems = 0;
+
+      table.orders.forEach(ord => {
+        const item = findCatalogItem(ord.itemId);
+        if (!item) return;
+        const rev = item.price * ord.qty;
+        const cost = item.costWithMargin * ord.qty;
+        totalItems += ord.qty;
+        totalCost += cost;
+        if (ord.toTableId) {
+          flirtSpend += rev;
+        } else {
+          ownSpend += rev;
+        }
+      });
+
+      const grandTotal = ownSpend + flirtSpend;
+      const marginBrl = grandTotal - totalCost;
+      const marginPct = grandTotal > 0 ? (marginBrl / grandTotal) * 100 : 0;
+
+      return { ownSpend, flirtSpend, totalCost, grandTotal, marginBrl, marginPct, totalItems };
+    }
+
+    function buildAvatarSvg(table, size) {
+      const px = size || 56;
+      const accent = table.id === appState.myTableId
+        ? `var(--primary)`
+        : (table.id === appState.targetTableId ? `var(--tertiary)` : `var(--positive)`);
+      if (!table.occupied) {
+        return `<svg width="${px}" height="${px}" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-dasharray="4 3"/>
+          <text x="32" y="37" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="14">${table.initials}</text>
+        </svg>`;
+      }
+      const hairColor = table.avatarVariant % 2 === 0 ? `var(--primary)` : `var(--tertiary)`;
+      const silhouette = table.avatarVariant === 2 || table.avatarVariant === 4
+        ? `<path d="M18 54 C18 40, 46 40, 46 54" fill="var(--surface-container-high)" stroke="${accent}" stroke-width="1.5"/>
+           <circle cx="32" cy="25" r="10" fill="var(--on-surface)" opacity="0.9"/>
+           <path d="M21 25 C21 14, 43 14, 43 25 C43 31, 45 35, 42 38 C39 33, 36 22, 32 22 C28 22, 25 33, 22 38 C19 35, 21 31, 21 25 Z" fill="${hairColor}" opacity="0.85"/>`
+        : `<path d="M16 54 C16 39, 48 39, 48 54" fill="var(--surface-container-high)" stroke="${accent}" stroke-width="1.5"/>
+           <circle cx="32" cy="25" r="10" fill="var(--on-surface)" opacity="0.9"/>
+           <path d="M22 23 C22 14, 42 14, 42 23 C40 19, 24 19, 22 23 Z" fill="${hairColor}" opacity="0.9"/>`;
+
+      return `<svg width="${px}" height="${px}" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="8" fill="var(--background)" stroke="${accent}" stroke-width="1.5"/>
+        ${silhouette}
+        <rect x="37" y="42" width="22" height="16" rx="4" fill="var(--surface-container)" stroke="${accent}" stroke-width="1"/>
+        <text x="48" y="53" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="9" font-weight="600">${table.initials}</text>
+      </svg>`;
+    }
+
+    function playChime(kind) {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = kind === `invite` ? [523.25, 659.25] : (kind === `photo` ? [587.33, 880] : [440, 554.37]);
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.3);
+        });
+      } catch (e) {
+        // Silently ignore audio restriction
+      }
+    }
+
+    function showBanner(msg) {
+      const banner = document.getElementById(`live-feedback-banner`);
+      const text = document.getElementById(`live-feedback-text`);
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.style.display = `flex`;
+    }
+
+    function dismissBanner() {
+      const banner = document.getElementById(`live-feedback-banner`);
+      if (banner) banner.style.display = `none`;
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA VIA GEMINI NOTEBOOK SHIM API
+    // =========================================================================
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore persistence errors in standalone preview
+      }
+    }
+
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.tables) && saved.tables.length === 10) {
+            appState = Object.assign({}, appState, saved);
+          }
+        }
+      } catch (err) {
+        // Keep defaults
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: CONTROLES SUPERIORES & MAPA DO SALÃO (10 MESAS)
+    // =========================================================================
+    function renderTopSelectors() {
+      const sel = document.getElementById(`select-my-table`);
+      const aliasInput = document.getElementById(`input-my-alias`);
+      if (sel) {
+        sel.innerHTML = appState.tables.map(t => {
+          const statusTxt = t.occupied ? t.alias : `Livre (Fazer Check-in)`;
+          const selected = t.id === appState.myTableId ? `selected` : ``;
+          return `<option value="${t.id}" ${selected}>${t.code} — ${statusTxt}</option>`;
+        }).join(``);
+      }
+      const myTable = getTable(appState.myTableId);
+      if (aliasInput) {
+        aliasInput.value = myTable.alias;
+      }
+      const badgePos = document.getElementById(`badge-my-pos`);
+      if (badgePos) {
+        badgePos.textContent = `Sua posição: ${myTable.code} (${myTable.alias})`;
+      }
+      const soundLbl = document.getElementById(`sound-label`);
+      if (soundLbl) {
+        soundLbl.textContent = appState.soundEnabled ? `Som Lounge: Ativo` : `Som Lounge: Silencioso`;
+      }
+    }
+
+    function renderSalonMap() {
+      const svg = document.getElementById(`salon-svg`);
+      if (!svg) return;
+
+      const myTable = getTable(appState.myTableId);
+      const targetTable = getTable(appState.targetTableId);
+      const scale = 30; // 30 units = 1m
+
+      const x1 = myTable.xm * scale;
+      const y1 = myTable.ym * scale;
+      const x2 = targetTable.xm * scale;
+      const y2 = targetTable.ym * scale;
+      const dist = calcDistanceMeters(myTable, targetTable);
+
+      const badgeDist = document.getElementById(`badge-target-dist`);
+      if (badgeDist) {
+        badgeDist.textContent = `Alvo: ${targetTable.code} · ${fmtMeters(dist)}`;
+      }
+
+      // Grid architectural lines
+      let gridLines = ``;
+      for (let gx = 60; gx < 840; gx += 60) {
+        gridLines += `<line x1="${gx}" y1="0" x2="${gx}" y2="480" stroke="var(--outline-variant)" stroke-width="0.6" stroke-dasharray="2 6"/>`;
+      }
+      for (let gy = 60; gy < 480; gy += 60) {
+        gridLines += `<line x1="0" y1="${gy}" x2="840" y2="${gy}" stroke="var(--outline-variant)" stroke-width="0.6" stroke-dasharray="2 6"/>`;
+      }
+
+      // Central Barquera Bar & Acoustic Stage
+      const architecture = `
+        <rect x="14" y="14" width="812" height="452" rx="8" fill="none" stroke="var(--outline-variant)" stroke-width="1.2"/>
+        <rect x="330" y="192" width="180" height="96" rx="14" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+        <text x="420" y="236" text-anchor="middle" fill="var(--primary)" font-family="var(--font-headline)" font-size="18">Bar Central Barquera</text>
+        <text x="420" y="256" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">COZINHA RODÍZIO &amp; CHOPES LOW CAL</text>
+        <rect x="14" y="185" width="38" height="110" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+        <text x="33" y="240" text-anchor="middle" transform="rotate(-90 33 240)" fill="var(--tertiary)" font-family="var(--font-label)" font-size="9">QR ENTRADA</text>
+        <rect x="788" y="185" width="38" height="110" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+        <text x="807" y="240" text-anchor="middle" transform="rotate(90 807 240)" fill="var(--primary)" font-family="var(--font-label)" font-size="9">PALCO LOUNGE</text>
+      `;
+
+      // Distance line between myTable and targetTable
+      let distanceOverlay = ``;
+      if (myTable.id !== targetTable.id) {
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        distanceOverlay = `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--primary)" stroke-width="2" stroke-dasharray="6 5"/>
+          <circle cx="${x1}" cy="${y1}" r="36" fill="none" stroke="var(--primary)" stroke-opacity="0.25" stroke-width="1"/>
+          <circle cx="${x2}" cy="${y2}" r="36" fill="none" stroke="var(--tertiary)" stroke-opacity="0.35" stroke-width="1"/>
+          <rect x="${mx - 44}" y="${my - 13}" width="88" height="24" rx="4" fill="var(--background)" stroke="var(--primary)" stroke-width="1"/>
+          <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="11" font-weight="600">${fmtMeters(dist)}</text>
+        `;
+      }
+
+      // Render 10 table nodes
+      const nodes = appState.tables.map(t => {
+        const cx = t.xm * scale;
+        const cy = t.ym * scale;
+        const isMine = t.id === appState.myTableId;
+        const isTarget = t.id === appState.targetTableId;
+        const strokeColor = isMine
+          ? `var(--primary)`
+          : (isTarget ? `var(--tertiary)` : (t.occupied ? `var(--positive)` : `var(--secondary)`));
+        const fillColor = isMine
+          ? `var(--primary-container)`
+          : (isTarget ? `var(--surface-container-high)` : `var(--surface-container)`);
+        const dFromMe = calcDistanceMeters(myTable, t);
+        const subText = isMine ? `VOCÊ AQUI` : (t.occupied ? `${fmtMeters(dFromMe)}` : `LIVRE`);
+
+        const chairBadge = t.chairStatus === `sent` || t.chairStatus === `accepted`
+          ? `<circle cx="${cx + 26}" cy="${cy - 26}" r="7" fill="var(--tertiary)"/>`
+          : ``;
+
+        return `
+          <g class="table-node" tabindex="0" role="button" aria-label="${t.code} ${t.alias}, distância ${fmtMeters(dFromMe)}" onclick="selectTargetTable(${t.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTargetTable(${t.id});}">
+            <rect x="${cx - 34}" y="${cy - 30}" width="68" height="60" rx="8" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${isMine || isTarget ? 2.4 : 1.4}"/>
+            <circle cx="${cx - 14}" cy="${cy - 8}" r="11" fill="var(--background)" stroke="${strokeColor}" stroke-width="1.2"/>
+            <text x="${cx - 14}" y="${cy - 4}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="9" font-weight="600">${t.initials}</text>
+            <text x="${cx + 12}" y="${cy - 5}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10" font-weight="600">M${String(t.id).padStart(2, `0`)}</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="${isMine ? `var(--primary)` : `var(--on-surface-variant)`}" font-family="var(--font-label)" font-size="9">${t.occupied ? t.alias.slice(0, 11) : `Disponível`}</text>
+            <text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="${isTarget ? `var(--tertiary)` : `var(--secondary)`}" font-family="var(--font-label)" font-size="8.5">${subText}</text>
+            ${chairBadge}
+          </g>
+        `;
+      }).join(``);
+
+      svg.innerHTML = gridLines + architecture + distanceOverlay + nodes;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: CONSOLE DE INTERAÇÃO SOCIAL (ALVO)
+    // =========================================================================
+    function renderTargetConsole() {
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      const dist = calcDistanceMeters(myTable, target);
+      const fin = calcTableFinancials(target);
+
+      const avBox = document.getElementById(`target-avatar-box`);
+      if (avBox) avBox.innerHTML = buildAvatarSvg(target, 60);
+
+      const codeEl = document.getElementById(`target-table-code`);
+      if (codeEl) codeEl.textContent = target.code.toUpperCase();
+
+      const statusBadge = document.getElementById(`target-status-badge`);
+      if (statusBadge) {
+        statusBadge.textContent = target.id === myTable.id ? `Sua Mesa` : (target.occupied ? `Ocupada · ${target.guests} lug.` : `Livre`);
+        statusBadge.className = `badge ${target.occupied ? `badge-mint` : `badge-coral`}`;
+      }
+
+      const aliasEl = document.getElementById(`target-alias`);
+      if (aliasEl) aliasEl.textContent = target.alias;
+
+      const descEl = document.getElementById(`target-profile-desc`);
+      if (descEl) descEl.textContent = target.mood;
+
+      const distEl = document.getElementById(`stat-distance`);
+      if (distEl) distEl.textContent = target.id === myTable.id ? `0,0 m (Você)` : fmtMeters(dist);
+
+      const spendEl = document.getElementById(`stat-target-spend`);
+      if (spendEl) spendEl.textContent = fmtBRL(fin.grandTotal);
+
+      const flirtsEl = document.getElementById(`stat-target-flirts`);
+      if (flirtsEl) flirtsEl.textContent = `${target.flirtsCount} ${target.flirtsCount === 1 ? `flerte` : `flertes`}`;
+
+      renderSocialDrawer();
+    }
+
+    function renderSocialDrawer() {
+      const drawer = document.getElementById(`social-drawer`);
+      if (!drawer) return;
+
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      const dist = calcDistanceMeters(myTable, target);
+
+      if (target.id === myTable.id) {
+        drawer.innerHTML = `
+          <p class="coord-label" style="margin:0;">DICA DE OPERAÇÃO</p>
+          <p class="muted-note">Você selecionou a sua própria mesa (${myTable.code}). Toque em qualquer outra mesa ocupada no mapa ao lado (como a Mesa 10 a ${fmtMeters(calcDistanceMeters(myTable, getTable(10)))}) para enviar drinks, puxar cadeira ou trocar fotos.</p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="selectTargetTable(${myTable.id === 10 ? 1 : 10})">
+            Selecionar ${myTable.id === 10 ? `Mesa 01` : `Mesa 10`}
+          </button>
+        `;
+        return;
+      }
+
+      if (!target.occupied) {
+        drawer.innerHTML = `
+          <p class="coord-label" style="margin:0; color:var(--data-4);">MESA DISPONÍVEL NO SALÃO</p>
+          <p class="muted-note">A ${target.code} está livre no momento. Deseja simular o check-in de novos clientes via QR Code nesta mesa para testá-la na rede social do salão?</p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="occupyTable(${target.id})">Simular Check-in QR na ${target.code}</button>
+        `;
+        return;
+      }
+
+      if (appState.socialMode === `drink`) {
+        const quickDrinks = MENU_ITEMS.filter(i => [`michelob`, `amstel`, `stella`, `cajuina-zero`, `indaia-com-gas`].includes(i.id));
+        drawer.innerHTML = `
+          <div>
+            <span class="coord-label">ENVIAR DRINK COM DÉBITO NA SUA COMANDA</span>
+            <p class="muted-note">O valor entra na comanda da <strong>${myTable.code}</strong> e o garçom recebe a rota imediata para entregar na <strong>${target.code}</strong> (${fmtMeters(dist)}).</p>
+          </div>
+          <div class="field-block">
+            <label for="input-drink-note" class="field-label">Bilhete opcional do brinde</label>
+            <input id="input-drink-note" type="text" class="input-ctrl" value="Um brinde da ${myTable.code}!">
+          </div>
+          <div class="quick-drink-grid">
+            ${quickDrinks.map(d => `
+              <div class="quick-drink-row">
+                <div>
+                  <div style="font-weight:600; font-size:0.9rem;">${d.name}</div>
+                  <div class="muted-note" style="font-size:0.78rem;">${d.spec}</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="sendDrinkToTarget('${d.id}')">
+                  Enviar · ${fmtBRL(d.price)}
+                </button>
+              </div>
+            `).join(``)}
+          </div>
+        `;
+      } else if (appState.socialMode === `chair`) {
+        let statusHtml = `<span class="badge badge-sky">Pronto para convidar</span>`;
+        let actionHtml = `
+          <button type="button" class="btn btn-sky" onclick="sendChairInvite()">
+            <i data-lucide="armchair" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <span>Enviar Convite “Puxar Cadeira”</span>
+          </button>
+        `;
+        if (target.chairStatus === `sent`) {
+          statusHtml = `<span class="badge badge-brass">Alerta enviado ao tablet da ${target.code}</span>`;
+          actionHtml = `
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn btn-mint btn-sm" onclick="simulateChairResponse('accepted')">Simular: Alvo Aceitou</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="simulateChairResponse('none')">Cancelar Convite</button>
+            </div>
+          `;
+        } else if (target.chairStatus === `accepted`) {
+          statusHtml = `<span class="badge badge-mint">Convite aceito! Bate-papo presencial confirmado</span>`;
+          actionHtml = `
+            <button type="button" class="btn btn-secondary btn-sm" onclick="simulateChairResponse('none')">Encerrar Convite</button>
+          `;
+        }
+
+        drawer.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+            <span class="coord-label">BOTÃO DE CONVITE PRESENCIAL</span>
+            ${statusHtml}
+          </div>
+          <p class="muted-note">Envia um alerta visual e sonoro discreto ao tablet da <strong>${target.code}</strong> (${target.alias}, a ${fmtMeters(dist)}) formalizando o convite para sentar junto.</p>
+          ${actionHtml}
+        `;
+      } else if (appState.socialMode === `photo`) {
+        const filterClass = appState.photoFilter === `brass`
+          ? `filter-brass`
+          : (appState.photoFilter === `sky` ? `filter-sky` : `filter-mint`);
+        drawer.innerHTML = `
+          <span class="coord-label">MÓDULO FOTOGRÁFICO DE VALIDAÇÃO &amp; QUEBRA-GELO</span>
+          <p class="muted-note">Capture uma foto instantânea do tablet da <strong>${myTable.code}</strong> para validar seu perfil antes da aproximação física com a <strong>${target.code}</strong>.</p>
+          <div class="photo-stage">
+            <div class="photo-frame ${filterClass}">
+              ${buildAvatarSvg(myTable, 78)}
+              <span class="coord-label" style="font-size:0.65rem;">${myTable.alias}</span>
+              <span style="font-size:0.7rem; color:var(--on-surface-variant);">${appState.photoFilter.toUpperCase()}</span>
+            </div>
+            <div style="display:grid; gap:var(--space-sm);">
+              <div class="field-block">
+                <label for="select-photo-filter" class="field-label">Iluminação do Lounge</label>
+                <select id="select-photo-filter" class="select-ctrl" onchange="changePhotoFilter(this.value)">
+                  <option value="brass" ${appState.photoFilter === `brass` ? `selected` : ``}>Lounge Brass (Âmbar Quente)</option>
+                  <option value="sky" ${appState.photoFilter === `sky` ? `selected` : ``}>Meia-Noite (Azul Sutil)</option>
+                  <option value="mint" ${appState.photoFilter === `mint` ? `selected` : ``}>Natural Fortaleza</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-mint" onclick="sendPhotoToTarget()">
+                <i data-lucide="camera" style="width:15px;height:15px;" aria-hidden="true"></i>
+                <span>Capturar e Enviar para ${target.code}</span>
+              </button>
+              <span class="muted-note" style="font-size:0.78rem;">Fotos recebidas pela ${target.code}: ${target.photosSent}</span>
+            </div>
+          </div>
+        `;
+      } else if (appState.socialMode === `chat`) {
+        const msgsHtml = target.messages.length
+          ? target.messages.map(m => `
+              <div class="chat-msg ${m.from === `other` ? `from-other` : ``}">
+                <strong>${m.from === `other` ? target.alias : myTable.alias}:</strong> ${m.text}
+              </div>
+            `).join(``)
+          : `<p class="muted-note" style="margin:0;">Nenhuma mensagem ainda. Quebre o gelo com a ${target.code}!</p>`;
+
+        drawer.innerHTML = `
+          <span class="coord-label">CHAT EXCLUSIVO ENTRE MESAS (${fmtMeters(dist)})</span>
+          <div class="chat-feed">${msgsHtml}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickChat('Posso enviar uma Michelob Ultra para vocês?')">“Posso enviar uma Michelob?”</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickChat('Vamos puxar cadeira daqui a pouco?')">“Vamos puxar cadeira?”</button>
+          </div>
+          <div style="display:flex; gap:var(--space-xs); align-items:end;">
+            <div class="field-block" style="flex:1;">
+              <label for="input-chat-msg" class="field-label">Sua mensagem para ${target.code}</label>
+              <input id="input-chat-msg" type="text" class="input-ctrl" placeholder="Escreva um recado direto...">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="sendCustomChat()">Enviar</button>
+          </div>
+        `;
+      }
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: CARDÁPIO & RODÍZIO + COMANDA DIGITAL
+    // =========================================================================
+    function renderMenu() {
+      const grid = document.getElementById(`menu-grid`);
+      if (!grid) return;
+
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      const canSendOther = target.id !== myTable.id && target.occupied;
+
+      const filtered = appState.menuFilter === `all`
+        ? MENU_ITEMS
+        : MENU_ITEMS.filter(i => i.category === appState.menuFilter);
+
+      grid.innerHTML = filtered.map(item => {
+        const marginBrl = item.price - item.costWithMargin;
+        const marginPct = (marginBrl / item.price) * 100;
+        const investorLine = appState.showInvestorCosts
+          ? `<div class="observation-well" style="padding:var(--space-xs) var(--space-sm); font-size:0.78rem; font-family:var(--font-label);">
+               Custo atacado: ${fmtBRL(item.baseCost)} · c/ +15%: <span style="color:var(--data-4);">${fmtBRL(item.costWithMargin)}</span> · Margem: <span style="color:var(--positive);">${marginPct.toFixed(1)}%</span>
+             </div>`
+          : ``;
+
+        return `
+          <article class="menu-card">
+            <div>
+              <div class="menu-card-top">
+                <span class="badge badge-sky">${item.categoryLabel}</span>
+                <span class="menu-price">${fmtBRL(item.price)}</span>
+              </div>
+              <h3 style="margin:var(--space-xs) 0 var(--space-2xs); font-size:1.05rem; font-weight:600;">${item.name}</h3>
+              <p class="muted-note" style="font-size:0.82rem;">${item.spec}</p>
+            </div>
+            ${investorLine}
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addItemToMyComanda('${item.id}')">
+                + ${myTable.code}
+              </button>
+              ${canSendOther ? `
+                <button type="button" class="btn btn-sky btn-sm" onclick="sendDrinkToTarget('${item.id}')">
+                  Enviar p/ ${target.code}
+                </button>
+              ` : ``}
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      // Rodizio cost line
+      const rodCostLine = document.getElementById(`rodizio-cost-line`);
+      if (rodCostLine) {
+        rodCostLine.textContent = appState.showInvestorCosts
+          ? `R$ 49,90 por pessoa · Custo base: R$ 18,50 · c/ +15%: R$ 21,28 · Margem unitária: 57,4%`
+          : `R$ 49,90 por pessoa · 5 sabores de pizzas e 5 sabores de massas à vontade`;
+      }
+
+      const costBtnLbl = document.getElementById(`label-investor-costs`);
+      if (costBtnLbl) {
+        costBtnLbl.textContent = appState.showInvestorCosts
+          ? `Modo Investidor: Custos Visíveis`
+          : `Modo Cliente: Ocultar Custos`;
+      }
+
+      renderRodizioSelectors();
+    }
+
+    function renderRodizioSelectors() {
+      const pizzaList = document.getElementById(`pizza-list`);
+      const pastaList = document.getElementById(`pasta-list`);
+      if (pizzaList) {
+        pizzaList.innerHTML = RODIZIO_SPEC.pizzas.map(p => {
+          const sel = appState.selectedPizzas.includes(p);
+          return `<button type="button" class="flavor-toggle ${sel ? `selected` : ``}" onclick="toggleFlavor('pizza', '${p}')">
+            <span style="font-size:0.85rem;">${p}</span>
+            <span class="coord-label" style="font-size:0.7rem;">${sel ? `Selecionada` : `+`}</span>
+          </button>`;
+        }).join(``);
+      }
+      if (pastaList) {
+        pastaList.innerHTML = RODIZIO_SPEC.pastas.map(m => {
+          const sel = appState.selectedPastas.includes(m);
+          return `<button type="button" class="flavor-toggle ${sel ? `selected` : ``}" onclick="toggleFlavor('pasta', '${m}')">
+            <span style="font-size:0.85rem;">${m}</span>
+            <span class="coord-label" style="font-size:0.7rem;">${sel ? `Selecionada` : `+`}</span>
+          </button>`;
+        }).join(``);
+      }
+    }
+
+    function renderComanda() {
+      const myTable = getTable(appState.myTableId);
+      const fin = calcTableFinancials(myTable);
+
+      const lbl = document.getElementById(`comanda-table-label`);
+      if (lbl) lbl.textContent = `COMANDA DIGITAL · ${myTable.code.toUpperCase()}`;
+
+      const aliasTitle = document.getElementById(`comanda-alias-title`);
+      if (aliasTitle) aliasTitle.textContent = myTable.alias;
+
+      const meta = document.getElementById(`comanda-meta`);
+      if (meta) {
+        meta.textContent = myTable.occupied
+          ? `${myTable.guests} pessoas · QR Code autenticado`
+          : `Mesa livre · Adicione itens para abrir comanda`;
+      }
+
+      const countBadge = document.getElementById(`comanda-items-count`);
+      if (countBadge) countBadge.textContent = `${fin.totalItems} ${fin.totalItems === 1 ? `item` : `itens`}`;
+
+      const listEl = document.getElementById(`comanda-items`);
+      if (listEl) {
+        if (!myTable.orders.length) {
+          listEl.innerHTML = `
+            <div class="observation-well" style="text-align:center;">
+              <p class="muted-note" style="margin:0;">Comanda vazia no momento. Escolha itens do cardápio ao lado ou envie um drink para outra mesa.</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = myTable.orders.map((ord, idx) => {
+            const item = findCatalogItem(ord.itemId);
+            if (!item) return ``;
+            const lineTotal = item.price * ord.qty;
+            const giftTag = ord.toTableId
+              ? `<span class="badge badge-sky" style="font-size:0.68rem;">Cortesia p/ Mesa ${String(ord.toTableId).padStart(2, `0`)}</span>`
+              : ``;
+            const noteLine = ord.note ? `<div class="muted-note" style="font-size:0.76rem;">${ord.note}</div>` : ``;
+            return `
+              <div class="comanda-row">
+                <div>
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-xs);">
+                    <strong style="font-size:0.9rem;">${item.name}</strong>
+                    ${giftTag}
+                  </div>
+                  ${noteLine}
+                  <div class="muted-note" style="font-size:0.78rem; font-family:var(--font-label);">
+                    ${ord.qty}× ${fmtBRL(item.price)} = <span style="color:var(--primary);">${fmtBRL(lineTotal)}</span>
+                  </div>
+                </div>
+                <div class="qty-controls">
+                  <button type="button" class="btn btn-secondary btn-sm" aria-label="Diminuir quantidade" onclick="adjustOrderQty(${idx}, -1)">−</button>
+                  <span style="font-family:var(--font-label); min-width:20px; text-align:center;">${ord.qty}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" aria-label="Aumentar quantidade" onclick="adjustOrderQty(${idx}, 1)">+</button>
+                </div>
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+
+      const ownEl = document.getElementById(`val-own-spend`);
+      if (ownEl) ownEl.textContent = fmtBRL(fin.ownSpend);
+
+      const flirtEl = document.getElementById(`val-flirt-spend`);
+      if (flirtEl) flirtEl.textContent = fmtBRL(fin.flirtSpend);
+
+      const costEl = document.getElementById(`val-cost-total`);
+      if (costEl) costEl.textContent = fmtBRL(fin.totalCost);
+
+      const marginEl = document.getElementById(`val-margin-total`);
+      if (marginEl) marginEl.textContent = `${fmtBRL(fin.marginBrl)} (${fin.marginPct.toFixed(1)}%)`;
+
+      const grandEl = document.getElementById(`val-grand-total`);
+      if (grandEl) grandEl.textContent = fmtBRL(fin.grandTotal);
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: PAINEL DO FRANQUEADO / GESTOR & GRÁFICOS
+    // =========================================================================
+    function renderManagerDashboard() {
+      let totalRev = 0;
+      let totalCost = 0;
+      let totalFlirtRev = 0;
+      let totalFlirtActions = 0;
+      let occupiedCount = 0;
+
+      const tableRowsData = appState.tables.map(t => {
+        const fin = calcTableFinancials(t);
+        if (t.occupied) occupiedCount += 1;
+        totalRev += fin.grandTotal;
+        totalCost += fin.totalCost;
+        totalFlirtRev += fin.flirtSpend;
+        totalFlirtActions += t.flirtsCount + t.photosSent;
+        return { table: t, fin };
+      });
+
+      const totalMarginBrl = totalRev - totalCost;
+      const totalMarginPct = totalRev > 0 ? (totalMarginBrl / totalRev) * 100 : 0;
+      const avgTicket = occupiedCount > 0 ? totalRev / occupiedCount : 0;
+      const flirtShare = totalRev > 0 ? (totalFlirtRev / totalRev) * 100 : 0;
+      const estDwellMins = 125 + Math.min(95, totalFlirtActions * 4);
+      const dwellH = Math.floor(estDwellMins / 60);
+      const dwellM = estDwellMins % 60;
+
+      const elRev = document.getElementById(`kpi-revenue`);
+      if (elRev) elRev.textContent = fmtBRL(totalRev);
+
+      const elTicket = document.getElementById(`kpi-ticket`);
+      if (elTicket) elTicket.textContent = `Ticket médio/mesa: ${fmtBRL(avgTicket)}`;
+
+      const elMarginPct = document.getElementById(`kpi-margin-pct`);
+      if (elMarginPct) elMarginPct.textContent = `${totalMarginPct.toFixed(1)}%`;
+
+      const elMarginBrl = document.getElementById(`kpi-margin-brl`);
+      if (elMarginBrl) elMarginBrl.textContent = `Lucro bruto: ${fmtBRL(totalMarginBrl)}`;
+
+      const elFlirtCount = document.getElementById(`kpi-flirt-count`);
+      if (elFlirtCount) elFlirtCount.textContent = `${totalFlirtActions} interações`;
+
+      const elFlirtShare = document.getElementById(`kpi-flirt-share`);
+      if (elFlirtShare) elFlirtShare.textContent = `Drinks de flerte: ${fmtBRL(totalFlirtRev)} (${flirtShare.toFixed(1)}%)`;
+
+      const elActiveTables = document.getElementById(`kpi-active-tables`);
+      if (elActiveTables) elActiveTables.textContent = `${occupiedCount} / 10`;
+
+      const elDwell = document.getElementById(`kpi-dwell`);
+      if (elDwell) elDwell.textContent = `Permanência média: ${dwellH}h ${String(dwellM).padStart(2, `0`)}min`;
+
+      // Quarterly Projection with leverage slider
+      const factor = 1 + (appState.leveragePct / 100);
+      const qRev = 194400 * factor;
+      const elProjQ = document.getElementById(`proj-quarterly-rev`);
+      if (elProjQ) elProjQ.textContent = fmtBRL(qRev);
+
+      // Table ledger
+      const tbody = document.getElementById(`manager-table-body`);
+      if (tbody) {
+        tbody.innerHTML = tableRowsData.map(({ table, fin }) => {
+          const isActive = table.id === appState.myTableId;
+          const statusTag = table.occupied
+            ? `<span class="badge badge-mint" style="font-size:0.68rem;">Ativa</span>`
+            : `<span class="badge badge-coral" style="font-size:0.68rem;">Livre</span>`;
+          return `
+            <tr class="${isActive ? `active-row` : ``}" style="cursor:pointer;" onclick="changeMyTable(${table.id})">
+              <td><strong>${table.code}</strong></td>
+              <td>${table.alias}</td>
+              <td>${statusTag}</td>
+              <td class="num">${fin.totalItems}</td>
+              <td class="num" style="color:var(--primary);">${fmtBRL(fin.grandTotal)}</td>
+              <td class="num" style="color:var(--positive);">${fin.marginPct.toFixed(1)}%</td>
+              <td class="num">${table.flirtsCount + table.photosSent}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      // Dispatch log
+      const dispatchEl = document.getElementById(`dispatch-list`);
+      if (dispatchEl) {
+        dispatchEl.innerHTML = appState.dispatchLog.map(ev => {
+          const cls = ev.type === `invite` ? `type-invite` : (ev.type === `photo` ? `type-photo` : ``);
+          return `
+            <div class="dispatch-item ${cls}">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="coord-label" style="font-size:0.7rem;">${ev.type.toUpperCase()}</span>
+                <span class="muted-note" style="font-size:0.72rem; font-family:var(--font-label);">${ev.time}</span>
+              </div>
+              <div>${ev.text}</div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      updateCharts(tableRowsData);
+    }
+
+    function updateCharts(tableRowsData) {
+      if (typeof Chart === `undefined`) return;
+
+      const cPrimary = getToken(`--data-1`);
+      const cSky = getToken(`--data-2`);
+      const cMint = getToken(`--data-3`);
+      const cCoral = getToken(`--data-4`);
+      const cMuted = getToken(`--on-surface-variant`);
+      const cGrid = getToken(`--outline-variant`);
+      const cSurface = getToken(`--surface-container`);
+      const cText = getToken(`--on-surface`);
+
+      // Chart 1: Revenue by table (Own vs Flirt)
+      const ctx1 = document.getElementById(`chart-tables`);
+      if (ctx1) {
+        const labels = tableRowsData.map(r => `M${String(r.table.id).padStart(2, `0`)}`);
+        const ownData = tableRowsData.map(r => Number(r.fin.ownSpend.toFixed(2)));
+        const flirtData = tableRowsData.map(r => Number(r.fin.flirtSpend.toFixed(2)));
+
+        if (chartTablesInstance) {
+          chartTablesInstance.data.labels = labels;
+          chartTablesInstance.data.datasets[0].data = ownData;
+          chartTablesInstance.data.datasets[1].data = flirtData;
+          chartTablesInstance.update();
+        } else {
+          chartTablesInstance = new Chart(ctx1, {
+            type: `bar`,
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: `Consumo Próprio (R$)`,
+                  data: ownData,
+                  backgroundColor: cPrimary,
+                  borderRadius: 3
+                },
+                {
+                  label: `Drinks de Flerte (R$)`,
+                  data: flirtData,
+                  backgroundColor: cSky,
+                  borderRadius: 3
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: { color: cText, font: { family: `JetBrains Mono`, size: 11 } }
+                },
+                tooltip: {
+                  backgroundColor: cSurface,
+                  titleColor: cText,
+                  bodyColor: cText,
+                  borderColor: cGrid,
+                  borderWidth: 1
+                }
+              },
+              scales: {
+                x: {
+                  stacked: true,
+                  ticks: { color: cMuted, font: { family: `JetBrains Mono`, size: 11 } },
+                  grid: { display: false }
+                },
+                y: {
+                  stacked: true,
+                  ticks: { color: cMuted, font: { family: `JetBrains Mono`, size: 11 } },
+                  grid: { color: cGrid }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // Chart 2: Financial Projections (Weekly, Monthly, Quarterly)
+      const ctx2 = document.getElementById(`chart-projection`);
+      if (ctx2) {
+        const factor = 1 + (appState.leveragePct / 100);
+        const costsWithMargin = [7356.80, 29427.20, 88281.60];
+        const baseRevenue = [16200.00, 64800.00, 194400.00];
+        const leveragedRevenue = baseRevenue.map(v => Number((v * factor).toFixed(2)));
+
+        if (chartProjectionInstance) {
+          chartProjectionInstance.data.datasets[1].data = leveragedRevenue;
+          chartProjectionInstance.update();
+        } else {
+          chartProjectionInstance = new Chart(ctx2, {
+            type: `bar`,
+            data: {
+              labels: [`Semanal (1.440 un)`, `Mensal (4 sem.)`, `Trimestral (12 sem.)`],
+              datasets: [
+                {
+                  label: `Custo Estoque c/ +15% (R$)`,
+                  data: costsWithMargin,
+                  backgroundColor: cCoral,
+                  borderRadius: 3
+                },
+                {
+                  label: `Faturamento c/ Alavancagem (R$)`,
+                  data: leveragedRevenue,
+                  backgroundColor: cMint,
+                  borderRadius: 3
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: { color: cText, font: { family: `JetBrains Mono`, size: 11 } }
+                },
+                tooltip: {
+                  backgroundColor: cSurface,
+                  titleColor: cText,
+                  bodyColor: cText,
+                  borderColor: cGrid,
+                  borderWidth: 1
+                }
+              },
+              scales: {
+                x: {
+                  ticks: { color: cMuted, font: { family: `JetBrains Mono`, size: 11 } },
+                  grid: { display: false }
+                },
+                y: {
+                  ticks: { color: cMuted, font: { family: `JetBrains Mono`, size: 11 } },
+                  grid: { color: cGrid }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    // =========================================================================
+    // HANDLERS DE INTERAÇÃO (DECLARADOS COM FUNCTION PARA HOISTING)
+    // =========================================================================
+    function renderAll() {
+      renderTopSelectors();
+      renderSalonMap();
+      renderTargetConsole();
+      renderMenu();
+      renderComanda();
+      renderManagerDashboard();
+      refreshIcons();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function changeMyTable(id) {
+      const numId = Number(id);
+      const t = getTable(numId);
+      if (!t.occupied) {
+        t.occupied = true;
+        t.guests = 2;
+        t.alias = `@Convidado${String(t.id).padStart(2, `0`)}`;
+        t.initials = `C${t.id}`;
+        t.mood = `Check-in realizado via QR Code`;
+        t.avatarVariant = (t.id % 4) + 1;
+        appState.dispatchLog.unshift({
+          id: Date.now(),
+          time: getNowClock(),
+          type: `drink`,
+          text: `${t.code} autenticada via QR Code como ${t.alias}.`
+        });
+      }
+      appState.myTableId = numId;
+      if (appState.targetTableId === numId) {
+        appState.targetTableId = numId === 10 ? 1 : 10;
+      }
+      persistState();
+      renderAll();
+    }
+
+    function saveMyAlias() {
+      const inp = document.getElementById(`input-my-alias`);
+      if (!inp) return;
+      let val = inp.value.trim();
+      if (!val) return;
+      if (!val.startsWith(`@`)) val = `@` + val;
+      const myTable = getTable(appState.myTableId);
+      myTable.alias = val;
+      const clean = val.replace(`@`, ``).slice(0, 2).toUpperCase();
+      myTable.initials = clean || `BQ`;
+      showBanner(`Apelido digital da ${myTable.code} atualizado para ${val}.`);
+      persistState();
+      renderAll();
+    }
+
+    function selectTargetTable(id) {
+      appState.targetTableId = Number(id);
+      persistState();
+      renderSalonMap();
+      renderTargetConsole();
+      renderMenu();
+      refreshIcons();
+    }
+
+    function occupyTable(id) {
+      const t = getTable(id);
+      t.occupied = true;
+      t.guests = 2;
+      t.alias = `@Visitante${String(t.id).padStart(2, `0`)}`;
+      t.initials = `V${t.id}`;
+      t.mood = `Acabou de chegar via QR Code`;
+      t.avatarVariant = (t.id % 4) + 1;
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `drink`,
+        text: `Check-in QR Code: ${t.code} agora ocupada por ${t.alias}.`
+      });
+      showBanner(`${t.code} ocupada via QR Code (${t.alias}). Pronta para interação!`);
+      persistState();
+      renderAll();
+    }
+
+    function setSocialMode(mode) {
+      appState.socialMode = mode;
+      persistState();
+      renderSocialDrawer();
+    }
+
+    function sendDrinkToTarget(itemId) {
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      if (target.id === myTable.id || !target.occupied) {
+        showBanner(`Selecione outra mesa ocupada no mapa para enviar um drink.`);
+        return;
+      }
+      const item = findCatalogItem(itemId);
+      if (!item) return;
+
+      const noteInput = document.getElementById(`input-drink-note`);
+      const noteText = noteInput && noteInput.value.trim() ? noteInput.value.trim() : `Cortesia da ${myTable.code}`;
+
+      myTable.orders.push({
+        itemId: item.id,
+        qty: 1,
+        toTableId: target.id,
+        note: `Para ${target.code} (${target.alias}) — “${noteText}”`
+      });
+      myTable.flirtsCount += 1;
+      target.flirtsCount += 1;
+      target.messages.push({
+        from: `me`,
+        text: `Enviei 1x ${item.name} para a sua mesa! “${noteText}”`
+      });
+
+      const dist = calcDistanceMeters(myTable, target);
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `drink`,
+        text: `GARÇOM: Entregar 1x ${item.name} na ${target.code} (${fmtMeters(dist)}) — Cortesia debitada na comanda da ${myTable.code} (${fmtBRL(item.price)}).`
+      });
+
+      playChime(`drink`);
+      showBanner(`Brinde enviado! ${item.name} (${fmtBRL(item.price)}) lançado na comanda da ${myTable.code} e garçom acionado para a ${target.code}.`);
+      persistState();
+      renderAll();
+    }
+
+    function sendChairInvite() {
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      const dist = calcDistanceMeters(myTable, target);
+      target.chairStatus = `sent`;
+      myTable.flirtsCount += 1;
+      target.flirtsCount += 1;
+
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `invite`,
+        text: `PUXAR CADEIRA: ${myTable.code} (${myTable.alias}) enviou alerta luminoso/sonoro para ${target.code} (${fmtMeters(dist)}).`
+      });
+
+      playChime(`invite`);
+      showBanner(`Convite “Puxar Cadeira” enviado para o tablet da ${target.code} (${fmtMeters(dist)}).`);
+      persistState();
+      renderAll();
+    }
+
+    function simulateChairResponse(newStatus) {
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      target.chairStatus = newStatus;
+      if (newStatus === `accepted`) {
+        target.messages.push({
+          from: `other`,
+          text: `Convite aceito! Pode puxar cadeira aqui na ${target.code}.`
+        });
+        appState.dispatchLog.unshift({
+          id: Date.now(),
+          time: getNowClock(),
+          type: `invite`,
+          text: `MATCH PRESENCIAL: ${target.code} aceitou “Puxar Cadeira” da ${myTable.code}!`
+        });
+        playChime(`invite`);
+        showBanner(`${target.code} aceitou seu convite “Puxar Cadeira”! Conexão presencial confirmada.`);
+      }
+      persistState();
+      renderAll();
+    }
+
+    function changePhotoFilter(val) {
+      appState.photoFilter = val;
+      persistState();
+      renderSocialDrawer();
+    }
+
+    function sendPhotoToTarget() {
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      target.photosSent += 1;
+      target.messages.push({
+        from: `me`,
+        text: `[Foto instantânea enviada · Filtro ${appState.photoFilter.toUpperCase()}]`
+      });
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `photo`,
+        text: `FOTO QUEBRA-GELO: ${myTable.code} enviou foto instantânea para validação na ${target.code}.`
+      });
+      playChime(`photo`);
+      showBanner(`Foto instantânea enviada para o tablet da ${target.code} com sucesso!`);
+      persistState();
+      renderAll();
+    }
+
+    function sendQuickChat(text) {
+      const myTable = getTable(appState.myTableId);
+      const target = getTable(appState.targetTableId);
+      target.messages.push({ from: `me`, text });
+      target.flirtsCount += 1;
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `invite`,
+        text: `CHAT: ${myTable.code} iniciou conversa com ${target.code}.`
+      });
+      playChime(`photo`);
+      persistState();
+      renderAll();
+    }
+
+    function sendCustomChat() {
+      const inp = document.getElementById(`input-chat-msg`);
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = ``;
+      sendQuickChat(text);
+    }
+
+    function filterMenu(cat, btnEl) {
+      appState.menuFilter = cat;
+      const pills = document.querySelectorAll(`.cat-pill`);
+      pills.forEach(p => p.classList.remove(`active`));
+      if (btnEl) btnEl.classList.add(`active`);
+      persistState();
+      renderMenu();
+    }
+
+    function toggleInvestorCosts() {
+      appState.showInvestorCosts = !appState.showInvestorCosts;
+      persistState();
+      renderMenu();
+    }
+
+    function toggleFlavor(kind, name) {
+      const arr = kind === `pizza` ? appState.selectedPizzas : appState.selectedPastas;
+      const idx = arr.indexOf(name);
+      if (idx >= 0) {
+        if (arr.length > 1) arr.splice(idx, 1);
+      } else {
+        arr.push(name);
+      }
+      persistState();
+      renderRodizioSelectors();
+    }
+
+    function addItemToMyComanda(itemId) {
+      const myTable = getTable(appState.myTableId);
+      const item = findCatalogItem(itemId);
+      if (!item) return;
+
+      const existing = myTable.orders.find(o => o.itemId === itemId && !o.toTableId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        myTable.orders.push({ itemId, qty: 1, toTableId: null });
+      }
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `drink`,
+        text: `PEDIDO: ${myTable.code} adicionou 1x ${item.name} (${fmtBRL(item.price)}) à comanda.`
+      });
+      persistState();
+      renderAll();
+    }
+
+    function addRodizioToComanda() {
+      const myTable = getTable(appState.myTableId);
+      const note = `Pizzas: ${appState.selectedPizzas.slice(0, 2).join(`, `)} · Massas: ${appState.selectedPastas.slice(0, 2).join(`, `)}`;
+      myTable.orders.push({
+        itemId: `rodizio`,
+        qty: 1,
+        toTableId: null,
+        note
+      });
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `drink`,
+        text: `COZINHA: ${myTable.code} lançou 1x Rodízio Barquera (R$ 49,90) — ${note}.`
+      });
+      showBanner(`Rodízio Barquera (R$ 49,90) adicionado à comanda da ${myTable.code}!`);
+      persistState();
+      renderAll();
+    }
+
+    function adjustOrderQty(orderIdx, delta) {
+      const myTable = getTable(appState.myTableId);
+      const ord = myTable.orders[orderIdx];
+      if (!ord) return;
+      ord.qty += delta;
+      if (ord.qty <= 0) {
+        myTable.orders.splice(orderIdx, 1);
+      }
+      persistState();
+      renderAll();
+    }
+
+    function handleCloseComanda(btn) {
+      const msgEl = document.getElementById(`comanda-action-msg`);
+      const myTable = getTable(appState.myTableId);
+      const fin = calcTableFinancials(myTable);
+
+      if (fin.grandTotal <= 0) {
+        if (msgEl) msgEl.textContent = `Adicione ao menos um item antes de solicitar o fechamento.`;
+        return;
+      }
+
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar Fechamento`;
+        if (msgEl) msgEl.textContent = `Toque novamente para enviar o fechamento da ${myTable.code} (${fmtBRL(fin.grandTotal)}) ao caixa.`;
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Fechar Comanda`;
+      appState.dispatchLog.unshift({
+        id: Date.now(),
+        time: getNowClock(),
+        type: `drink`,
+        text: `CAIXA: Solicitação de fechamento da ${myTable.code} — Total ${fmtBRL(fin.grandTotal)} (Margem ${fin.marginPct.toFixed(1)}%).`
+      });
+      if (msgEl) msgEl.textContent = `Fechamento enviado ao caixa! Garçom a caminho da ${myTable.code}.`;
+      persistState();
+      renderManagerDashboard();
+    }
+
+    function exportComandaCsv() {
+      const myTable = getTable(appState.myTableId);
+      const lines = [`Mesa;Apelido;Item;Destino;Quantidade;Valor_Unitario;Total_Venda;Custo_Atacado_15pct`];
+      myTable.orders.forEach(ord => {
+        const item = findCatalogItem(ord.itemId);
+        if (!item) return;
+        const dest = ord.toTableId ? `Mesa ${String(ord.toTableId).padStart(2, `0`)}` : `Consumo Proprio`;
+        lines.push(`${myTable.code};${myTable.alias};${item.name};${dest};${ord.qty};${item.price.toFixed(2)};${(item.price * ord.qty).toFixed(2)};${(item.costWithMargin * ord.qty).toFixed(2)}`);
+      });
+      const csv = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `comanda-barquera-mesa-${myTable.id}.csv`
+        });
+      }
+      const msgEl = document.getElementById(`comanda-action-msg`);
+      if (msgEl) msgEl.textContent = `Arquivo CSV da comanda da ${myTable.code} preparado para download.`;
+    }
+
+    function syncLeverageSlider(val) {
+      const num = Math.max(0, Math.min(45, Number(val) || 0));
+      appState.leveragePct = num;
+      const inp = document.getElementById(`input-leverage`);
+      if (inp) inp.value = num;
+      persistState();
+      renderManagerDashboard();
+    }
+
+    function syncLeverageNumber(val) {
+      const num = Math.max(0, Math.min(45, Number(val) || 0));
+      appState.leveragePct = num;
+      const sld = document.getElementById(`slider-leverage`);
+      if (sld) sld.value = num;
+      persistState();
+      renderManagerDashboard();
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      persistState();
+      renderTopSelectors();
+    }
+
+    function handleResetSimulation(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar Reinício`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Reiniciar Noite`;
+
+      appState.myTableId = 1;
+      appState.targetTableId = 10;
+      appState.leveragePct = 20;
+      appState.tables = JSON.parse(JSON.stringify(INITIAL_TABLES));
+      appState.dispatchLog = JSON.parse(JSON.stringify(INITIAL_DISPATCH));
+
+      const sld = document.getElementById(`slider-leverage`);
+      const inp = document.getElementById(`input-leverage`);
+      if (sld) sld.value = 20;
+      if (inp) inp.value = 20;
+
+      showBanner(`Simulação reiniciada para o cenário padrão de noite em Fortaleza.`);
+      persistState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO SEGURA
+    // =========================================================================
+    async function initApp() {
+      await loadPersistedState();
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
